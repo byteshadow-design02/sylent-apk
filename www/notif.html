@@ -26,9 +26,8 @@ textarea{resize:vertical;min-height:70px}
 .fmt button{flex:1;min-width:70px;padding:10px;border-radius:10px;background:#1a1a1a;border:1.5px solid #222;color:#bbb;font-size:12px;cursor:pointer}
 .fmt button.active{border-color:#2e7d32;background:#132413;color:#4ade80}
 .cta{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:6px}
+.cta.blue{background:linear-gradient(135deg,#0a84ff,#0051b3)}
 .cta.outline{background:transparent;border:1.5px solid #444;color:#bbb;margin-top:8px}
-
-/* PREVIEW NOTIFIKASI */
 .preview-wrap{padding:0 16px}
 .notif{background:#1c1c1e;border-radius:20px;padding:14px 16px;box-shadow:0 8px 30px rgba(0,0,0,.6);border:1px solid #2a2a2a}
 .notif-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:11px;color:#888}
@@ -37,7 +36,7 @@ textarea{resize:vertical;min-height:70px}
 .notif-title{font-size:15px;font-weight:700;margin-bottom:4px}
 .notif-body{font-size:13.5px;color:#d1d1d6;line-height:1.4}
 .notif-body.rich{background:#2c2c2e;border-radius:10px;padding:9px 12px;border-left:3px solid #0a84ff;font-style:italic}
-.notif-time{font-size:11px;color:#666;margin-top:8px;display:flex;align-items:center;gap:5px}
+.notif-time{font-size:11px;color:#666;margin-top:8px}
 .notif-img{width:100%;border-radius:12px;margin-bottom:8px;display:block}
 </style>
 </head>
@@ -47,141 +46,101 @@ textarea{resize:vertical;min-height:70px}
   <div class="title">🔔 NOTIF BUILDER</div>
   <div style="width:20px"></div>
 </div>
-
 <div class="wrap">
   <div class="card">
     <h3>Isi Notifikasi</h3>
     <label>Judul</label>
-    <input id="title" placeholder="💰 Pembayaran Masuk sekarang" value="💰 Pembayaran Masuk sekarang">
+    <input id="title" value="💰 Pembayaran Masuk sekarang">
     <div style="height:10px"></div>
     <label>Isi pesan</label>
     <textarea id="body">Rp700.000 diterima DANA Bisnis.</textarea>
   </div>
-
   <div class="card">
-    <h3>Logo / Foto (opsional)</h3>
-    <label>Pilih template logo</label>
-    <select id="logoTpl">
-      <option value="">— Tanpa logo —</option>
-      <option value="dana">DANA (biru)</option>
-      <option value="ovo">OVO (ungu)</option>
-      <option value="gopay">GoPay (hijau)</option>
-      <option value="bca">BCA (biru tua)</option>
-      <option value="shopeepay">ShopeePay (oranye)</option>
-    </select>
-    <div style="height:8px"></div>
-    <label>Atau upload dari galeri</label>
-    <input id="imgUpload" type="file" accept="image/*">
-  </div>
-
-  <div class="card">
-    <h3>Ikon &amp; Format</h3>
-    <label>Ikon judul</label>
-    <div class="chip-wrap" id="iconWrap"></div>
-    <div style="height:12px"></div>
-    <label>Format kartu</label>
-    <div class="fmt" id="fmtWrap">
-      <button data-fmt="rich" class="active">✨ Rich</button>
-      <button data-fmt="standard">📄 Standard</button>
-      <button data-fmt="compact">⚡ Compact</button>
-      <button data-fmt="minimal">⬜ Minimal</button>
+    <h3>Suara &amp; Delay</h3>
+    <div class="row">
+      <div>
+        <label>Suara</label>
+        <select id="sound">
+          <option value="default">🔔 Default</option>
+          <option value="ding">🎵 Ding</option>
+          <option value="chime">🎶 Chime</option>
+          <option value="pop">💫 Pop</option>
+          <option value="silent">🔇 Senyap</option>
+        </select>
+      </div>
+      <div>
+        <label>Delay (detik)</label>
+        <input id="delay" type="number" value="0" min="0" max="60">
+      </div>
     </div>
   </div>
-
   <div class="card">
-    <h3>Waktu</h3>
+    <h3>Waktu tampil</h3>
     <div class="row">
       <div><label>Jam</label><input id="jam" type="time" value="00:01"></div>
       <div><label>Tanggal</label><input id="tgl" type="date" value="2027-01-01"></div>
     </div>
   </div>
-
+  <button class="cta blue" onclick="sendNative()">🔔 Tampilkan Notifikasi Sekarang</button>
   <button class="cta" onclick="render()">🔄 Update Preview</button>
-  <button class="cta outline" onclick="copyText()">📋 Copy Teks</button>
+  <button class="cta outline" onclick="requestPerm()">✅ Minta Izin Notifikasi</button>
 </div>
-
 <div class="preview-wrap">
   <label style="display:block;font-size:11px;color:#777;margin:16px 0 8px 4px;font-weight:600">PREVIEW NOTIFIKASI</label>
   <div class="notif" id="notifCard"></div>
 </div>
-
 <script>
-const ICONS = ['🔔','📢','⚠️','✅','❌','💡','📌','🚀','💰','🎉','📩','🛠️','❤️','⭐','🕒','🔥','💳','🏦','💸','🧾'];
-const LOGO_COLORS = { dana:'#118EEA', ovo:'#4C3494', gopay:'#00AA13', bca:'#0060AF', shopeepay:'#EE4D2D' };
-let iconSelected = '💰', fmtSelected = 'rich', imgData = null;
-
-// build icon chips
-const iw = document.getElementById('iconWrap');
-ICONS.forEach((ic, idx) => {
-  const d = document.createElement('div');
-  d.className = 'chip' + (ic === iconSelected ? ' active' : '');
-  d.textContent = ic;
-  d.onclick = () => { iconSelected = ic; document.querySelectorAll('.chip').forEach(c => c.classList.remove('active')); d.classList.add('active'); render(); };
-  iw.appendChild(d);
-});
-
-// format buttons
-document.querySelectorAll('.fmt button').forEach(b => {
-  b.onclick = () => { fmtSelected = b.dataset.fmt; document.querySelectorAll('.fmt button').forEach(x => x.classList.remove('active')); b.classList.add('active'); render(); };
-});
-
-// image upload
-document.getElementById('imgUpload').onchange = (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { imgData = r.result; document.getElementById('logoTpl').value = ''; render(); };
-  r.readAsDataURL(f);
-};
-document.getElementById('logoTpl').onchange = (e) => {
-  imgData = null;
-  if (e.target.value) imgData = null;
-  render();
-};
-
+let iconSelected = '💰';
 ['title','body','jam','tgl'].forEach(id => document.getElementById(id).oninput = render);
-
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function render() {
   const title = (document.getElementById('title').value || 'Notifikasi').trim();
   const body = (document.getElementById('body').value || '').trim();
   const jam = document.getElementById('jam').value || '00:01';
   const tgl = document.getElementById('tgl').value || '2027-01-01';
-  const tpl = document.getElementById('logoTpl').value;
-  const card = document.getElementById('notifCard');
   const timeStr = `${tgl.split('-').reverse().join('/')}, ${jam}`;
-
-  let html = '';
-  html += '<div class="notif-head"><div class="notif-app"><div class="notif-dot">'+iconSelected+'</div>Notifikasi • sekarang</div><div>v1.0</div></div>';
-
-  if (imgData) {
-    html += `<img class="notif-img" src="${imgData}">`;
-  } else if (tpl && LOGO_COLORS[tpl]) {
-    html += `<div style="width:100%;height:110px;border-radius:12px;background:${LOGO_COLORS[tpl]};display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-weight:800;font-size:20px;letter-spacing:2px">${tpl.toUpperCase()}</div>`;
-  }
-
-  if (fmtSelected === 'compact') {
-    html += `<div class="notif-title">${escapeHtml(iconSelected + ' ' + title)}</div><div class="notif-body">${escapeHtml(body)}</div>`;
-  } else if (fmtSelected === 'minimal') {
-    html += `<div class="notif-title">${escapeHtml(title)}</div><div class="notif-body">${escapeHtml(body)}</div>`;
-  } else if (fmtSelected === 'rich') {
-    html += `<div class="notif-title">${escapeHtml(iconSelected + ' ' + title)}</div><div class="notif-body rich">${escapeHtml(body)}</div>`;
-  } else {
-    html += `<div class="notif-title">${escapeHtml(iconSelected + ' ' + title)}</div><div class="notif-body">${escapeHtml(body)}</div>`;
-  }
-  html += `<div class="notif-time">🕒 ${timeStr}</div>`;
-  card.innerHTML = html;
+  document.getElementById('notifCard').innerHTML =
+    `<div class="notif-head"><div class="notif-app"><div class="notif-dot">${iconSelected}</div>Notifikasi • sekarang</div><div>v1.0</div></div>
+     <div class="notif-title">${escapeHtml(iconSelected + ' ' + title)}</div>
+     <div class="notif-body rich">${escapeHtml(body)}</div>
+     <div class="notif-time">🕒 ${timeStr}</div>`;
 }
-
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function copyText() {
-  const title = document.getElementById('title').value;
-  const body = document.getElementById('body').value;
-  const jam = document.getElementById('jam').value;
-  const tgl = document.getElementById('tgl').value;
-  const text = `${iconSelected} ${title}\n${body}\n🕒 ${tgl.split('-').reverse().join('/')}, ${jam}`;
-  navigator.clipboard ? navigator.clipboard.writeText(text).then(()=>alert('Teks disalin!')) : alert(text);
+async function requestPerm() {
+  try {
+    const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN) { alert('Plugin notifikasi belum terpasang di APK ini. Rebuild dulu.'); return; }
+    const res = await LN.requestPermissions();
+    alert('Izin notifikasi: ' + res.display);
+  } catch (e) { alert('Gagal minta izin: ' + e.message); }
 }
-
+async function sendNative() {
+  try {
+    const LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN) { alert('Plugin notifikasi belum ada — rebuild APK dulu.'); return; }
+    const perm = await LN.checkPermissions();
+    if (perm.display !== 'granted') {
+      const req = await LN.requestPermissions();
+      if (req.display !== 'granted') { alert('Izin notifikasi ditolak.'); return; }
+    }
+    const title = (document.getElementById('title').value || 'Notifikasi').trim();
+    const body = (document.getElementById('body').value || '').trim();
+    const delaySec = parseInt(document.getElementById('delay').value || '0', 10);
+    const soundSel = document.getElementById('sound').value;
+    const soundName = (soundSel === 'silent') ? undefined : 'default';
+    await LN.schedule({
+      notifications: [{
+        id: Math.floor(Math.random() * 100000),
+        title: iconSelected + ' ' + title,
+        body: body,
+        sound: soundName,
+        schedule: delaySec > 0 ? { at: new Date(Date.now() + delaySec * 1000) } : undefined,
+        smallIcon: 'ic_stat_icon_config_sample',
+        iconColor: '#2e7d32'
+      }]
+    });
+    alert(delaySec > 0 ? ('Notifikasi dijadwalkan dalam ' + delaySec + ' detik') : 'Notifikasi dikirim!');
+  } catch (e) { alert('Gagal kirim notif: ' + e.message); }
+}
 render();
 </script>
 </body>

@@ -25,19 +25,26 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install npm deps
-        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Install npm dependencies
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          echo "=== installed packages ==="
+          npm ls --depth=0
 
-      - name: Cap sync android
-        run: npx cap sync android
+      - name: Capacitor sync android
+        run: |
+          npx cap sync android
+          echo "=== android folder check ==="
+          ls -la android
+          ls -la android/app
 
       - name: Chmod gradlew
         working-directory: android
         run: chmod +x ./gradlew
 
-      - name: Gradle assemble debug
+      - name: Gradle build debug
         working-directory: android
-        run: ./gradlew assembleDebug --stacktrace --no-daemon
+        run: ./gradlew assembleDebug --stacktrace --no-daemon --info
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -48,6 +48,20 @@ textarea{resize:vertical;min-height:70px}
 </div>
 <div class="wrap">
   <div class="card">
+    <h3>Nama Aplikasi</h3>
+    <label>Pilih app yang ditampilkan di notif</label>
+    <select id="appSel">
+      <option value="Sylent|ic_stat_sylent|#2e7d32">Sylent Bot</option>
+      <option value="DANA|ic_stat_dana|#118EEA">DANA</option>
+      <option value="WhatsApp|ic_stat_wa|#25D366">WhatsApp</option>
+      <option value="OVO|ic_stat_ovo|#4C3494">OVO</option>
+      <option value="GoPay|ic_stat_gopay|#00AA13">GoPay</option>
+      <option value="BCA|ic_stat_bca|#0060AF">BCA</option>
+      <option value="ShopeePay|ic_stat_shopeepay|#EE4D2D">ShopeePay</option>
+      <option value="Telegram|ic_stat_tg|#229ED9">Telegram</option>
+    </select>
+  </div>
+  <div class="card">
     <h3>Isi Notifikasi</h3>
     <label>Judul</label>
     <input id="title" value="💰 Pembayaran Masuk sekarang">
@@ -127,15 +141,18 @@ async function sendNative() {
     const delaySec = parseInt(document.getElementById('delay').value || '0', 10);
     const soundSel = document.getElementById('sound').value;
     const soundName = (soundSel === 'silent') ? undefined : 'default';
+    const appVal = (document.getElementById('appSel').value || 'Sylent|ic_stat_sylent|#2e7d32').split('|');
+    const [appName, iconName, color] = appVal;
+    const notifTitle = appName + ' • ' + iconSelected + ' ' + title;
     await LN.schedule({
       notifications: [{
         id: Math.floor(Math.random() * 100000),
-        title: iconSelected + ' ' + title,
+        title: notifTitle,
         body: body,
         sound: soundName,
         schedule: delaySec > 0 ? { at: new Date(Date.now() + delaySec * 1000) } : undefined,
-        smallIcon: 'ic_stat_icon_config_sample',
-        iconColor: '#2e7d32'
+        smallIcon: iconName,
+        iconColor: color
       }]
     });
     alert(delaySec > 0 ? ('Notifikasi dijadwalkan dalam ' + delaySec + ' detik') : 'Notifikasi dikirim!');

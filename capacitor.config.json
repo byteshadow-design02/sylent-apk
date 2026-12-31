@@ -1,0 +1,7 @@
+{
+  "appId": "com.sylent.bot",
+  "appName": "Sylent Bot",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": { "allowMixedContent": true }
+}

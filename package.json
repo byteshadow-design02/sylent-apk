@@ -1,0 +1,11 @@
+{
+  "name": "sylent-apk",
+  "version": "1.0.0",
+  "description": "Sylent Bot Android Wrapper",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/browser": "^6.0.3"
+  }
+}

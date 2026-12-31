@@ -25,18 +25,25 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Debug — struktur repo
+        run: |
+          pwd
+          ls -la
+          echo "=== android folder ==="
+          ls -la android || echo "NO android/"
+          echo "=== android/app ==="
+          ls -la android/app || echo "NO android/app/"
+
       - name: Install npm dependencies
         run: |
           npm install --legacy-peer-deps --no-audit --no-fund
-          echo "=== installed packages ==="
           npm ls --depth=0
 
       - name: Capacitor sync android
         run: |
           npx cap sync android
-          echo "=== android folder check ==="
+          echo "=== android after sync ==="
           ls -la android
-          ls -la android/app
 
       - name: Chmod gradlew
         working-directory: android
@@ -44,11 +51,20 @@ jobs:
 
       - name: Gradle build debug
         working-directory: android
-        run: ./gradlew assembleDebug --stacktrace --no-daemon --info
+        run: ./gradlew assembleDebug --stacktrace --no-daemon
+
+      - name: Cari file APK
+        run: |
+          echo "=== Cari APK ==="
+          find . -name "*.apk" -type f || true
+          find . -name "app-debug.apk" -type f || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sylent-bot-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            **/*.apk
+          if-no-files-found: warn
